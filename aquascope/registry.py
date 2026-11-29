@@ -899,10 +899,15 @@ def build_collector(source_key: str, api_key: str | None = None, **ctor_kwargs):
         "colorado_cdss": lambda: c.ColoradoCDSSCollector(api_key=api_key),
         "canada_hydat": lambda: c.CanadaHydatCollector(),
     }
-    if source_key not in factories:
-        raise ValueError(f"Unknown source {source_key!r}. Available: {source_keys()}")
-    return factories[source_key]()
-
+    if source_key in factories:                               # 1) source intégrée : prioritaire
+        return factories[source_key]()                        # appelle la lambda qui crée le collecteur
+    if source_key in _PLUGIN_COLLECTORS:                      # 2) sinon, source venant d'un plugin
+        plugin_class = _PLUGIN_COLLECTORS[source_key]         # récupère la classe gardée à l'étape d'avant
+        kwargs = dict(ctor_kwargs)                            # copie des paramètres reçus
+        if api_key is not None:                               # une clé API a été donnée
+            kwargs["api_key"] = api_key                       # on la transmet au plugin
+        return plugin_class(**kwargs)                         # crée le collecteur du plugin
+    raise ValueError(f"Unknown source {source_key!r}. Available: {source_keys()}")  # 3) source inconnue
 
 @dataclass
 class StationCatalog:
