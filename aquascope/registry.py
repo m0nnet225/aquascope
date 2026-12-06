@@ -31,7 +31,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
-from aquascope.plugins import discover_collectors
+from aquascope.discovery_plugin_collector import discover_collectors
 from aquascope.schemas.station import VARIABLES, Station
 
 logger = logging.getLogger(__name__)
